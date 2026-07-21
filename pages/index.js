@@ -61,17 +61,18 @@ export default function Home() {
 
       // Mise à jour profil avec les infos supplémentaires
      if (data.user) {
-  await new Promise(resolve => setTimeout(resolve, 1500))
-  await supabase.from('profiles').upsert({
-    id: data.user.id,
-    role: form.role,
-    name: form.name,
-    phone: form.phone,
-    address: form.address,
-    shop_name: form.shop_name,
-    shop_cat: form.shop_cat,
-    vehicle: form.vehicle,
-  })
+  await new Promise(resolve => setTimeout(resolve, 2000))
+  const { error: profileError } = await supabase
+    .from('profiles')
+    .update({
+      name: form.name,
+      phone: form.phone || '',
+      address: form.address || '',
+      shop_name: form.shop_name || '',
+      shop_cat: form.shop_cat || '',
+      vehicle: form.vehicle || '',
+    })
+    .eq('id', data.user.id)
 }
       toast.success('Compte créé ! Connectez-vous.')
       setMode('login')
