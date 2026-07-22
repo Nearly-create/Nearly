@@ -42,45 +42,30 @@ export default function Home() {
     if (error) { toast.error('Email ou mot de passe incorrect'); setLoading(false) }
   }
 
-  // ── REGISTER ──
-  const handleRegister = async (e) => {
-    e.preventDefault()
-    if (!form.role) return toast.error('Choisissez un rôle')
-    setLoading(true)
-    try {
-      const meta = {
-        role: form.role, name: form.name,
-        ...(form.role === 'merchant' && { shop_name: form.shop_name, shop_cat: form.shop_cat }),
-        ...(form.role === 'driver' && { vehicle: form.vehicle }),
-      }
-      const { data, error } = await supabase.auth.signUp({
-        email: form.email, password: form.password,
-        options: { data: meta },
-      })
-      if (error) throw error
-
-      // Mise à jour profil avec les infos supplémentaires
-     if (data.user) {
-  await new Promise(resolve => setTimeout(resolve, 2000))
-  const { error: profileError } = await supabase
-    .from('profiles')
-    .update({
-      name: form.name,
-      phone: form.phone || '',
-      address: form.address || '',
-      shop_name: form.shop_name || '',
-      shop_cat: form.shop_cat || '',
-      vehicle: form.vehicle || '',
+const handleRegister = async (e) => {
+  e.preventDefault()
+  if (!form.role) return toast.error('Choisissez un rôle')
+  setLoading(true)
+  try {
+    const { data, error } = await supabase.auth.signUp({
+      email: form.email,
+      password: form.password,
+      options: {
+        data: {
+          role: form.role,
+          name: form.name,
+        },
+      },
     })
-    .eq('id', data.user.id)
-}
-      toast.success('Compte créé ! Connectez-vous.')
-      setMode('login')
-    } catch (err) {
-      toast.error(err.message || 'Erreur lors de la création du compte')
-    } finally { setLoading(false) }
+    if (error) throw error
+    toast.success('Compte créé ! Connectez-vous.')
+    setMode('login')
+  } catch (err) {
+    toast.error(err.message || 'Erreur')
+  } finally {
+    setLoading(false)
   }
-
+}
   return (
     <div className="page">
       {/* Header */}
